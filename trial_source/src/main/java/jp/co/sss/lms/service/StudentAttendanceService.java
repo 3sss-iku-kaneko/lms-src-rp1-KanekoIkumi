@@ -276,6 +276,29 @@ public class StudentAttendanceService {
 			dailyAttendanceForm
 					.setTrainingStartTime(attendanceManagementDto.getTrainingStartTime());
 			dailyAttendanceForm.setTrainingEndTime(attendanceManagementDto.getTrainingEndTime());
+			
+			// 出勤時刻を時と分に分解
+			if (attendanceManagementDto.getTrainingStartTime() != null
+			        && !attendanceManagementDto.getTrainingStartTime().isEmpty()) {
+
+			    TrainingTime trainingStartTime = new TrainingTime(
+			            attendanceManagementDto.getTrainingStartTime());
+
+			    dailyAttendanceForm.setTrainingStartTimeHour(trainingStartTime.getHour());
+			    dailyAttendanceForm.setTrainingStartTimeMinute(trainingStartTime.getMinute());
+			}
+
+			// 退勤時刻を時と分に分解
+			if (attendanceManagementDto.getTrainingEndTime() != null
+			        && !attendanceManagementDto.getTrainingEndTime().isEmpty()) {
+
+			    TrainingTime trainingEndTime = new TrainingTime(
+			            attendanceManagementDto.getTrainingEndTime());
+
+			    dailyAttendanceForm.setTrainingEndTimeHour(trainingEndTime.getHour());
+			    dailyAttendanceForm.setTrainingEndTimeMinute(trainingEndTime.getMinute());
+			}
+			
 			if (attendanceManagementDto.getBlankTime() != null) {
 				dailyAttendanceForm.setBlankTime(attendanceManagementDto.getBlankTime());
 				dailyAttendanceForm.setBlankTimeValue(String.valueOf(

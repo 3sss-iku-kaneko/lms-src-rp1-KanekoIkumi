@@ -146,5 +146,35 @@ public class AttendanceUtil {
 		}
 		return false;
 	}
+	
+	/**
+	 * 時間の選択肢を設定
+	 *
+	 * @return 時間の選択肢
+	 */
+	public LinkedHashMap<Integer, String> setHours() {
+	    LinkedHashMap<Integer, String> hours = new LinkedHashMap<>();
+
+	    for (int i = 0; i <= 23; i++) {
+	        hours.put(i, String.format("%02d", i));
+	    }
+
+	    return hours;
+	}
+	
+	/**
+	 * 分の選択肢を設定
+	 *
+	 * @return 分の選択肢
+	 */
+	public LinkedHashMap<Integer, String> setMinutes() {
+	    LinkedHashMap<Integer, String> minutes = new LinkedHashMap<>();
+
+	    for (int i = 0; i <= 59; i++) {
+	        minutes.put(i, String.format("%02d", i));
+	    }
+
+	    return minutes;
+	}
 
 }

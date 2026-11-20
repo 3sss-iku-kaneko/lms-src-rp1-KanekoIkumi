@@ -74,12 +74,12 @@
 	</div>
 
 	<script type="text/javascript" th:inline="javascript">
-		$(function() {
-			
+$(function() {
+			// 新規 Task.25 過去日に未入力の勤怠がある場合は通知する（受講生のみ。Controllerで設定した値を参照）
 			if (/*[[${notEnterCheck}]]*/ false) {
-			alert("過去の勤怠に未入力があります。");
+				alert("過去の勤怠に未入力があります。");
 			}
-			
+						
 			$("#now").text('現在の時刻は　' + getClock() + '　です。');
 			setInterval(function() {
 				$("#now").text('現在の時刻は　' + getClock() + '　です。');

@@ -30,8 +30,9 @@ public class AttendanceController {
 	private StudentAttendanceService studentAttendanceService;
 	@Autowired
 	private LoginUserDto loginUserDto;
+	// 金子 - Task.25
 	@Autowired
-	private LoginUserUtil loginUserUtil; // 新規 task25
+	private LoginUserUtil loginUserUtil;
 
 	/**
 	 * 勤怠管理画面 初期表示
@@ -50,7 +51,8 @@ public class AttendanceController {
 				.getAttendanceManagement(loginUserDto.getCourseId(), loginUserDto.getLmsUserId());
 		model.addAttribute("attendanceManagementDtoList", attendanceManagementDtoList);
 
-		// 新規 Task.25 受講生の場合、過去日の勤怠未入力チェック
+		// 金子 - Task.25
+		// 受講生の場合、過去日の勤怠未入力チェック
 		if (loginUserUtil.isStudent()) {
 			boolean notEnterCheck = studentAttendanceService.notEnterCheck();
 			model.addAttribute("notEnterCheck", notEnterCheck);

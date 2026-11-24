@@ -86,14 +86,14 @@
 		WHERE student_attendance_id = #{studentAttendanceId}
 	</update>
 	
-		<!-- 新規 Task.25 勤怠情報（受講生入力）未入力件数取得 -->
+	<!-- 金子 - Task.25 勤怠情報（受講生入力）未入力件数取得 -->
 	<select id="notEnterCount" resultType="java.lang.Integer">
 		SELECT COUNT(*)
 		FROM t_student_attendance
 		WHERE lms_user_id = #{lmsUserId}
 			AND delete_flg = #{deleteFlg}
 			AND training_date &lt; #{trainingDate}
-			AND (status IS NULL OR status != 1)
+			AND status != 1
 			AND (
 				training_start_time IS NULL
 				OR training_start_time = ''

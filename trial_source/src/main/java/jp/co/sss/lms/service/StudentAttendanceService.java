@@ -74,8 +74,8 @@ public class StudentAttendanceService {
 	}
 
 	/**
-	 * 【新規】Task.25 過去日の勤怠未入力チェック
-	 * 
+	 * 過去日の勤怠未入力チェック
+	 * @author 金子 - Task.25
 	 * @return 過去日に未入力の勤怠がある場合はtrue、そうでない場合はfalse
 	 */
 	public boolean notEnterCheck() {

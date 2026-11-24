@@ -237,9 +237,9 @@ public class StudentAttendanceService {
 		attendanceForm.setUserName(loginUserDto.getUserName());
 		attendanceForm.setLeaveFlg(loginUserDto.getLeaveFlg());
 		attendanceForm.setBlankTimes(attendanceUtil.setBlankTime());
-		// 【氏名】 – Task.26 時・分の選択肢を設定                 ★追加ここから
+		// 金子 – Task.26 時・分の選択肢を設定
 		attendanceForm.setHours(attendanceUtil.setHours());
-		attendanceForm.setMinutes(attendanceUtil.setMinutes()); // ★追加ここまで
+		attendanceForm.setMinutes(attendanceUtil.setMinutes());
 
 		// 途中退校している場合のみ設定
 		if (loginUserDto.getLeaveDate() != null) {
@@ -304,7 +304,7 @@ public class StudentAttendanceService {
 	/**
 	 * 出退勤時間のhh:mm形式への変換
 	 * 
-	 * @author 【氏名】 – Task.26
+	 * @author 金子 - Task.26
 	 * @param attendanceForm 勤怠フォーム
 	 */
 	public void formatConversion(AttendanceForm attendanceForm) {
@@ -312,18 +312,16 @@ public class StudentAttendanceService {
 			// 出勤：時・分がともに入力されている場合のみ設定
 			if (dailyAttendanceForm.getTrainingStartTimeHour() != null
 					&& dailyAttendanceForm.getTrainingStartTimeMinute() != null) {
-				TrainingTime startTime = new TrainingTime(
+				dailyAttendanceForm.setTrainingStartTime(String.format("%02d:%02d",
 						dailyAttendanceForm.getTrainingStartTimeHour(),
-						dailyAttendanceForm.getTrainingStartTimeMinute());
-				dailyAttendanceForm.setTrainingStartTime(startTime.getFormattedString());
+						dailyAttendanceForm.getTrainingStartTimeMinute()));
 			}
 			// 退勤：時・分がともに入力されている場合のみ設定
 			if (dailyAttendanceForm.getTrainingEndTimeHour() != null
 					&& dailyAttendanceForm.getTrainingEndTimeMinute() != null) {
-				TrainingTime endTime = new TrainingTime(
+				dailyAttendanceForm.setTrainingEndTime(String.format("%02d:%02d",
 						dailyAttendanceForm.getTrainingEndTimeHour(),
-						dailyAttendanceForm.getTrainingEndTimeMinute());
-				dailyAttendanceForm.setTrainingEndTime(endTime.getFormattedString());
+						dailyAttendanceForm.getTrainingEndTimeMinute()));
 			}
 		}
 	}

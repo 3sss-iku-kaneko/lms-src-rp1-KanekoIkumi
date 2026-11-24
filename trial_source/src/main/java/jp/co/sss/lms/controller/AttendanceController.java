@@ -144,8 +144,9 @@ public class AttendanceController {
 	public String complete(AttendanceForm attendanceForm, Model model, BindingResult result)
 			throws ParseException {
 
-		// 【金子】 – Task.26 出退勤時間（時・分）をhh:mm形式に変換      ★追加ここから
-		studentAttendanceService.formatConversion(attendanceForm); // ★追加ここまで
+		// 金子 – Task.26
+		// 出退勤時間（時・分）をhh:mm形式に変換
+		studentAttendanceService.formatConversion(attendanceForm);
 
 		// 更新
 		String message = studentAttendanceService.update(attendanceForm);

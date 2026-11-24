@@ -72,7 +72,7 @@ public class StudentAttendanceService {
 
 		return attendanceManagementDtoList;
 	}
-	
+
 	/**
 	 * 【新規】Task.25 過去日の勤怠未入力チェック
 	 * 
@@ -90,7 +90,7 @@ public class StudentAttendanceService {
 		// 件数が0より大きければtrue
 		return notEnterCount != null && notEnterCount > 0;
 	}
-	
+
 	/**
 	 * 出退勤更新前のチェック
 	 * 
@@ -237,6 +237,9 @@ public class StudentAttendanceService {
 		attendanceForm.setUserName(loginUserDto.getUserName());
 		attendanceForm.setLeaveFlg(loginUserDto.getLeaveFlg());
 		attendanceForm.setBlankTimes(attendanceUtil.setBlankTime());
+		// 【氏名】 – Task.26 時・分の選択肢を設定                 ★追加ここから
+		attendanceForm.setHours(attendanceUtil.setHours());
+		attendanceForm.setMinutes(attendanceUtil.setMinutes()); // ★追加ここまで
 
 		// 途中退校している場合のみ設定
 		if (loginUserDto.getLeaveDate() != null) {
@@ -256,29 +259,29 @@ public class StudentAttendanceService {
 			dailyAttendanceForm
 					.setTrainingStartTime(attendanceManagementDto.getTrainingStartTime());
 			dailyAttendanceForm.setTrainingEndTime(attendanceManagementDto.getTrainingEndTime());
-			
+
 			// 出勤時刻を時と分に分解
 			if (attendanceManagementDto.getTrainingStartTime() != null
-			        && !attendanceManagementDto.getTrainingStartTime().isEmpty()) {
+					&& !attendanceManagementDto.getTrainingStartTime().isEmpty()) {
 
-			    TrainingTime trainingStartTime = new TrainingTime(
-			            attendanceManagementDto.getTrainingStartTime());
+				TrainingTime trainingStartTime = new TrainingTime(
+						attendanceManagementDto.getTrainingStartTime());
 
-			    dailyAttendanceForm.setTrainingStartTimeHour(trainingStartTime.getHour());
-			    dailyAttendanceForm.setTrainingStartTimeMinute(trainingStartTime.getMinute());
+				dailyAttendanceForm.setTrainingStartTimeHour(trainingStartTime.getHour());
+				dailyAttendanceForm.setTrainingStartTimeMinute(trainingStartTime.getMinute());
 			}
 
 			// 退勤時刻を時と分に分解
 			if (attendanceManagementDto.getTrainingEndTime() != null
-			        && !attendanceManagementDto.getTrainingEndTime().isEmpty()) {
+					&& !attendanceManagementDto.getTrainingEndTime().isEmpty()) {
 
-			    TrainingTime trainingEndTime = new TrainingTime(
-			            attendanceManagementDto.getTrainingEndTime());
+				TrainingTime trainingEndTime = new TrainingTime(
+						attendanceManagementDto.getTrainingEndTime());
 
-			    dailyAttendanceForm.setTrainingEndTimeHour(trainingEndTime.getHour());
-			    dailyAttendanceForm.setTrainingEndTimeMinute(trainingEndTime.getMinute());
+				dailyAttendanceForm.setTrainingEndTimeHour(trainingEndTime.getHour());
+				dailyAttendanceForm.setTrainingEndTimeMinute(trainingEndTime.getMinute());
 			}
-			
+
 			if (attendanceManagementDto.getBlankTime() != null) {
 				dailyAttendanceForm.setBlankTime(attendanceManagementDto.getBlankTime());
 				dailyAttendanceForm.setBlankTimeValue(String.valueOf(
@@ -296,6 +299,33 @@ public class StudentAttendanceService {
 		}
 
 		return attendanceForm;
+	}
+
+	/**
+	 * 出退勤時間のhh:mm形式への変換
+	 * 
+	 * @author 【氏名】 – Task.26
+	 * @param attendanceForm 勤怠フォーム
+	 */
+	public void formatConversion(AttendanceForm attendanceForm) {
+		for (DailyAttendanceForm dailyAttendanceForm : attendanceForm.getAttendanceList()) {
+			// 出勤：時・分がともに入力されている場合のみ設定
+			if (dailyAttendanceForm.getTrainingStartTimeHour() != null
+					&& dailyAttendanceForm.getTrainingStartTimeMinute() != null) {
+				TrainingTime startTime = new TrainingTime(
+						dailyAttendanceForm.getTrainingStartTimeHour(),
+						dailyAttendanceForm.getTrainingStartTimeMinute());
+				dailyAttendanceForm.setTrainingStartTime(startTime.getFormattedString());
+			}
+			// 退勤：時・分がともに入力されている場合のみ設定
+			if (dailyAttendanceForm.getTrainingEndTimeHour() != null
+					&& dailyAttendanceForm.getTrainingEndTimeMinute() != null) {
+				TrainingTime endTime = new TrainingTime(
+						dailyAttendanceForm.getTrainingEndTimeHour(),
+						dailyAttendanceForm.getTrainingEndTimeMinute());
+				dailyAttendanceForm.setTrainingEndTime(endTime.getFormattedString());
+			}
+		}
 	}
 
 	/**
@@ -374,6 +404,5 @@ public class StudentAttendanceService {
 		// 完了メッセージ
 		return messageUtil.getMessage(Constants.PROP_KEY_ATTENDANCE_UPDATE_NOTICE);
 	}
-	
 
 }

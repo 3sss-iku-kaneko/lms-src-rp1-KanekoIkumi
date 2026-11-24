@@ -32,7 +32,6 @@ public class AttendanceController {
 	private LoginUserDto loginUserDto;
 	@Autowired
 	private LoginUserUtil loginUserUtil; // 新規 task25
-	
 
 	/**
 	 * 勤怠管理画面 初期表示
@@ -59,7 +58,7 @@ public class AttendanceController {
 
 		return "attendance/detail";
 	}
-	
+
 	/**
 	 * 勤怠管理画面 『出勤』ボタン押下
 	 * 
@@ -142,6 +141,9 @@ public class AttendanceController {
 	@RequestMapping(path = "/update", params = "complete", method = RequestMethod.POST)
 	public String complete(AttendanceForm attendanceForm, Model model, BindingResult result)
 			throws ParseException {
+
+		// 【金子】 – Task.26 出退勤時間（時・分）をhh:mm形式に変換      ★追加ここから
+		studentAttendanceService.formatConversion(attendanceForm); // ★追加ここまで
 
 		// 更新
 		String message = studentAttendanceService.update(attendanceForm);

@@ -18,6 +18,16 @@ import jp.co.sss.lms.mapper.MSectionMapper;
 @Component
 public class AttendanceUtil {
 
+	// 【金子】 – Task.26 時・分の選択肢の範囲    ★追加ここから
+	/** 時の最小値 */
+	private static final int HOUR_MIN = 0;
+	/** 時の最大値 */
+	private static final int HOUR_MAX = 23;
+	/** 分の最小値 */
+	private static final int MINUTE_MIN = 0;
+	/** 分の最大値 */
+	private static final int MINUTE_MAX = 59; // ★追加ここまで
+
 	@Autowired
 	private DateUtil dateUtil;
 	@Autowired
@@ -146,35 +156,37 @@ public class AttendanceUtil {
 		}
 		return false;
 	}
-	
+
 	/**
 	 * 時間の選択肢を設定
 	 *
+	 * @author 【金子】 – Task.26
 	 * @return 時間の選択肢
 	 */
 	public LinkedHashMap<Integer, String> setHours() {
-	    LinkedHashMap<Integer, String> hours = new LinkedHashMap<>();
-
-	    for (int i = 0; i <= 23; i++) {
-	        hours.put(i, String.format("%02d", i));
-	    }
-
-	    return hours;
+		LinkedHashMap<Integer, String> hours = new LinkedHashMap<>();
+		// 【金子】 – Task.26 未入力を選択できるよう先頭に空要素を追加
+		hours.put(null, "");                                          // ★追加
+		for (int i = HOUR_MIN; i <= HOUR_MAX; i++) {                 // ★変更(0と23を定数に)
+			hours.put(i, String.format("%02d", i));
+		}
+		return hours;
 	}
-	
+
 	/**
 	 * 分の選択肢を設定
 	 *
+	 * @author 【金子】 – Task.26
 	 * @return 分の選択肢
 	 */
 	public LinkedHashMap<Integer, String> setMinutes() {
-	    LinkedHashMap<Integer, String> minutes = new LinkedHashMap<>();
-
-	    for (int i = 0; i <= 59; i++) {
-	        minutes.put(i, String.format("%02d", i));
-	    }
-
-	    return minutes;
+		LinkedHashMap<Integer, String> minutes = new LinkedHashMap<>();
+		// 【金子】 – Task.26 未入力を選択できるよう先頭に空要素を追加
+		minutes.put(null, "");                                         // ★追加
+		for (int i = MINUTE_MIN; i <= MINUTE_MAX; i++) {             // ★変更(0と59を定数に)
+			minutes.put(i, String.format("%02d", i));
+		}
+		return minutes;
 	}
-
+	
 }

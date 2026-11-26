@@ -19,6 +19,25 @@
 		</th:block>
 	</th:block>
 
+	<!-- 金子 - Task.27 入力チェックエラー項目の強調表示 -->
+	<style>
+		.form-control.field-error {
+			background-color: #ffd2d2;
+			border-color: #ff0000;
+		}
+	</style>
+
+	<!-- 金子 - Task.27 入力チェックエラーメッセージ -->
+	<th:block th:object="${attendanceForm}">
+		<th:block th:if="${#fields.hasErrors('global')}">
+			<ul style="padding-left: 0; list-style: none;">
+				<li th:each="err : ${#fields.errors('global')}">
+					<span th:text="'*' + '&nbsp;' + ${err}" class="help-inline error"></span>
+				</li>
+			</ul>
+		</th:block>
+	</th:block>
+
 	<div class="row">
 		<div class="bs-component col-sm-12">
 
@@ -57,24 +76,36 @@
 								<td class="w300">[[${dailyAttendanceForm.sectionName}]]</td>
 								<!-- 金子 - Task.26 -->
 								<td class="w200">
-									<select th:name="|attendanceList[${stat.index}].trainingStartTimeHour|" class="form-control" style="display: inline-block; width: 80px;">
-										<option th:each="hour : ${attendanceForm.hours}" th:value="${hour.key}"
+									<!-- 金子 - Task.27 -->
+									<select th:name="|attendanceList[${stat.index}].trainingStartTimeHour|"
+										th:classappend="${#fields.hasErrors('${attendanceForm.attendanceList[__${stat.index}__].trainingStartTimeHour}')} ? 'field-error'"
+										class="form-control" style="display: inline-block; width: 80px;">
+										<option th:each="hour : ${attendanceForm.hourMap}" th:value="${hour.key}"
 											th:selected="${hour.key == dailyAttendanceForm.trainingStartTimeHour}">[[${hour.value}]]</option>
 									</select>
 									<span>:</span>
-									<select th:name="|attendanceList[${stat.index}].trainingStartTimeMinute|" class="form-control" style="display: inline-block; width: 80px;">
-										<option th:each="minute : ${attendanceForm.minutes}" th:value="${minute.key}"
+									<!-- 金子 - Task.27 -->
+									<select th:name="|attendanceList[${stat.index}].trainingStartTimeMinute|"
+										th:classappend="${#fields.hasErrors('${attendanceForm.attendanceList[__${stat.index}__].trainingStartTimeMinute}')} ? 'field-error'"
+										class="form-control" style="display: inline-block; width: 80px;">
+										<option th:each="minute : ${attendanceForm.minuteMap}" th:value="${minute.key}"
 											th:selected="${minute.key == dailyAttendanceForm.trainingStartTimeMinute}">[[${minute.value}]]</option>
 									</select>
 								</td>
 								<td class="w200">
-									<select th:name="|attendanceList[${stat.index}].trainingEndTimeHour|" class="form-control" style="display: inline-block; width: 80px;">
-										<option th:each="hour : ${attendanceForm.hours}" th:value="${hour.key}"
+									<!-- 金子 - Task.27 -->
+									<select th:name="|attendanceList[${stat.index}].trainingEndTimeHour|"
+										th:classappend="${#fields.hasErrors('${attendanceForm.attendanceList[__${stat.index}__].trainingEndTimeHour}')} ? 'field-error'"
+										class="form-control" style="display: inline-block; width: 80px;">
+										<option th:each="hour : ${attendanceForm.hourMap}" th:value="${hour.key}"
 											th:selected="${hour.key == dailyAttendanceForm.trainingEndTimeHour}">[[${hour.value}]]</option>
 									</select>
 									<span>:</span>
-									<select th:name="|attendanceList[${stat.index}].trainingEndTimeMinute|" class="form-control" style="display: inline-block; width: 80px;">
-										<option th:each="minute : ${attendanceForm.minutes}" th:value="${minute.key}"
+									<!-- 金子 - Task.27 -->
+									<select th:name="|attendanceList[${stat.index}].trainingEndTimeMinute|"
+										th:classappend="${#fields.hasErrors('${attendanceForm.attendanceList[__${stat.index}__].trainingEndTimeMinute}')} ? 'field-error'"
+										class="form-control" style="display: inline-block; width: 80px;">
+										<option th:each="minute : ${attendanceForm.minuteMap}" th:value="${minute.key}"
 											th:selected="${minute.key == dailyAttendanceForm.trainingEndTimeMinute}">[[${minute.value}]]</option>
 									</select>
 								</td>
@@ -90,7 +121,9 @@
 
 								<td class="w70">[[${dailyAttendanceForm.statusDispName}]]</td>
 								<td class="w240">
+									<!-- 金子 - Task.27 -->
 									<input type="text" th:name="|attendanceList[${stat.index}].note|"
+										th:classappend="${#fields.hasErrors('${attendanceForm.attendanceList[__${stat.index}__].note}')} ? 'field-error'"
 										th:value="${dailyAttendanceForm.note}" class="form-control"></input>
 								</td>
 							</tr>
@@ -105,8 +138,6 @@
 					<th:block th:if="${session.loginUserDto.role != '0001'}">
 						<input type="submit" value="戻る" name="indexCompany" class="btn btn-default" />
 					</th:block>
-					<!-- 金子 - Task.27 変更前
-					<input type="submit" value="更新" name="complete" class="btn btn-info" /> -->
 					<!-- 金子 - Task.27 -->
 					<input type="submit" value="更新" name="complete" class="btn btn-info update-button" />
 				</div>

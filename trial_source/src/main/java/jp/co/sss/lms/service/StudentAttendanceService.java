@@ -8,6 +8,10 @@ import java.util.List;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+// 金子 - Task.27
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
+import org.springframework.validation.ObjectError;
 
 import jp.co.sss.lms.dto.AttendanceManagementDto;
 import jp.co.sss.lms.dto.LoginUserDto;
@@ -30,6 +34,26 @@ import jp.co.sss.lms.util.TrainingTime;
  */
 @Service
 public class StudentAttendanceService {
+	
+	// 金子 - Task.27 入力チェックで使用する項目名・上限値
+	/** 備考の最大文字数 */
+	private static final int NOTE_MAX_LENGTH = 100;
+	/** 項目名：備考 */
+	private static final String LABEL_NOTE = "備考";
+	/** 項目名：出勤時間 */
+	private static final String LABEL_START_TIME = "出勤時間";
+	/** 項目名：退勤時間 */
+	private static final String LABEL_END_TIME = "退勤時間";
+	/** エラー表示対象のプロパティ名：出勤時間（時） */
+	private static final String FIELD_START_HOUR = "trainingStartTimeHour";
+	/** エラー表示対象のプロパティ名：出勤時間（分） */
+	private static final String FIELD_START_MINUTE = "trainingStartTimeMinute";
+	/** エラー表示対象のプロパティ名：退勤時間（時） */
+	private static final String FIELD_END_HOUR = "trainingEndTimeHour";
+	/** エラー表示対象のプロパティ名：退勤時間（分） */
+	private static final String FIELD_END_MINUTE = "trainingEndTimeMinute";
+	/** エラー表示対象のプロパティ名：備考 */
+	private static final String FIELD_NOTE = "note";
 
 	@Autowired
 	private DateUtil dateUtil;
@@ -238,8 +262,9 @@ public class StudentAttendanceService {
 		attendanceForm.setLeaveFlg(loginUserDto.getLeaveFlg());
 		attendanceForm.setBlankTimes(attendanceUtil.setBlankTime());
 		// 金子 – Task.26 時・分の選択肢を設定
-		attendanceForm.setHours(attendanceUtil.setHours());
-		attendanceForm.setMinutes(attendanceUtil.setMinutes());
+		// 金子 – Task.27 改名
+		attendanceForm.setHourMap(attendanceUtil.getHourMap());
+		attendanceForm.setMinuteMap(attendanceUtil.getMinuteMap());
 
 		// 途中退校している場合のみ設定
 		if (loginUserDto.getLeaveDate() != null) {
@@ -323,6 +348,82 @@ public class StudentAttendanceService {
 						dailyAttendanceForm.getTrainingEndTimeHour(),
 						dailyAttendanceForm.getTrainingEndTimeMinute()));
 			}
+		}
+	}
+	
+	/**
+	 * 勤怠更新時の入力チェック
+	 * 
+	 * @author 金子 - Task.27
+	 * @param attendanceForm 勤怠フォーム
+	 * @param result         バインディング結果
+	 */
+	public void updateInputCheck(AttendanceForm attendanceForm, BindingResult result) {
+
+		List<DailyAttendanceForm> attendanceList = attendanceForm.getAttendanceList();
+		if (attendanceList == null) {
+			return;
+		}
+
+		// 日次勤怠フォームの件数分チェック
+		for (int i = 0; i < attendanceList.size(); i++) {
+			DailyAttendanceForm dailyAttendanceForm = attendanceList.get(i);
+			// エラー項目を指定するためのフォーム内パス
+			String path = "attendanceList[" + i + "].";
+
+			Integer startHour = dailyAttendanceForm.getTrainingStartTimeHour();
+			Integer startMinute = dailyAttendanceForm.getTrainingStartTimeMinute();
+			Integer endHour = dailyAttendanceForm.getTrainingEndTimeHour();
+			Integer endMinute = dailyAttendanceForm.getTrainingEndTimeMinute();
+			String note = dailyAttendanceForm.getNote();
+
+			// 出勤・退勤の入力状態（入力あり＝時・分ともに入力、入力なし＝時・分ともに未入力）
+			boolean isStartInput = startHour != null && startMinute != null;
+			boolean isStartEmpty = startHour == null && startMinute == null;
+			boolean isEndInput = endHour != null && endMinute != null;
+			boolean isEndEmpty = endHour == null && endMinute == null;
+
+			// 備考の文字数チェック
+			if (note != null && note.length() > NOTE_MAX_LENGTH) {
+				addError(result,
+						messageUtil.getMessage(Constants.VALID_KEY_MAXLENGTH,
+								new String[] { LABEL_NOTE, String.valueOf(NOTE_MAX_LENGTH) }),
+						path + FIELD_NOTE);
+			}
+			// 出勤時間の「時」「分」の一方のみ入力（未入力側の項目をエラー表示）
+			if (!isStartInput && !isStartEmpty) {
+				addError(result,
+						messageUtil.getMessage(Constants.INPUT_INVALID,
+								new String[] { LABEL_START_TIME }),
+						path + (startHour == null ? FIELD_START_HOUR : FIELD_START_MINUTE));
+			}
+			// 退勤時間の「時」「分」の一方のみ入力（未入力側の項目をエラー表示）
+			if (!isEndInput && !isEndEmpty) {
+				addError(result,
+						messageUtil.getMessage(Constants.INPUT_INVALID,
+								new String[] { LABEL_END_TIME }),
+						path + (endHour == null ? FIELD_END_HOUR : FIELD_END_MINUTE));
+			}
+		}
+	}
+
+	/**
+	 * 入力チェックエラーの追加
+	 * 
+	 * メッセージは画面上部に1回だけ表示するためグローバルエラーとして、エラー項目の強調表示用に項目ごとのフィールドエラーとして追加する。
+	 * 
+	 * 
+	 * @author 金子 - Task.27
+	 * @param result  バインディング結果
+	 * @param message エラーメッセージ
+	 * @param fields  エラー表示対象の項目（フォーム内パス）
+	 */
+	private void addError(BindingResult result, String message, String... fields) {
+		// 画面上部に表示するメッセージ
+		result.addError(new ObjectError(result.getObjectName(), message));
+		// 対象項目のエラー表示（強調表示）用
+		for (String field : fields) {
+			result.addError(new FieldError(result.getObjectName(), field, message));
 		}
 	}
 

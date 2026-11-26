@@ -153,7 +153,8 @@ public class AttendanceUtil {
 	 * @author 金子 - Task.26
 	 * @return 時間の選択肢
 	 */
-	public LinkedHashMap<Integer, String> setHours() {
+	// 金子 - Task.27 メソッド名を変更
+	public LinkedHashMap<Integer, String> getHourMap() {
 	    LinkedHashMap<Integer, String> hours = new LinkedHashMap<>();
 	    // 金子 - Task.26
 	    hours.put(null, "");
@@ -171,7 +172,8 @@ public class AttendanceUtil {
 	 * @author 金子 - Task.26
 	 * @return 分の選択肢
 	 */
-	public LinkedHashMap<Integer, String> setMinutes() {
+	// 金子 - Task.27 メソッド名を変更
+	public LinkedHashMap<Integer, String> getMinuteMap() {
 	    LinkedHashMap<Integer, String> minutes = new LinkedHashMap<>();
 	    // 金子 - Task.26
 	    minutes.put(null, "");

@@ -14,6 +14,7 @@ import jp.co.sss.lms.dto.AttendanceManagementDto;
 import jp.co.sss.lms.dto.LoginUserDto;
 import jp.co.sss.lms.form.AttendanceForm;
 import jp.co.sss.lms.service.StudentAttendanceService;
+import jp.co.sss.lms.util.AttendanceUtil;
 import jp.co.sss.lms.util.Constants;
 import jp.co.sss.lms.util.LoginUserUtil;
 
@@ -33,6 +34,9 @@ public class AttendanceController {
 	// 金子 - Task.25
 	@Autowired
 	private LoginUserUtil loginUserUtil;
+	// 金子 - Task.27
+	@Autowired
+	private AttendanceUtil attendanceUtil;
 
 	/**
 	 * 勤怠管理画面 初期表示
@@ -147,6 +151,17 @@ public class AttendanceController {
 		// 金子 – Task.26
 		// 出退勤時間（時・分）をhh:mm形式に変換
 		studentAttendanceService.formatConversion(attendanceForm);
+		
+		// 金子 - Task.27
+		// 入力チェック
+		studentAttendanceService.updateInputCheck(attendanceForm, result);
+		if (result.hasErrors()) {
+			// 勤怠フォームに選択肢（中抜け時間・時間・分）を再設定し、勤怠情報直接変更画面へ戻る
+			attendanceForm.setBlankTimes(attendanceUtil.setBlankTime());
+			attendanceForm.setHourMap(attendanceUtil.getHourMap());
+			attendanceForm.setMinuteMap(attendanceUtil.getMinuteMap());
+			return "attendance/update";
+		}
 
 		// 更新
 		String message = studentAttendanceService.update(attendanceForm);

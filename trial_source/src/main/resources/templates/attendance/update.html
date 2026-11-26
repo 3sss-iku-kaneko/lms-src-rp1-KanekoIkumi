@@ -105,13 +105,25 @@
 					<th:block th:if="${session.loginUserDto.role != '0001'}">
 						<input type="submit" value="戻る" name="indexCompany" class="btn btn-default" />
 					</th:block>
-					<input type="submit" value="更新" name="complete" class="btn btn-info" />
+					<!-- 金子 - Task.27 変更前
+					<input type="submit" value="更新" name="complete" class="btn btn-info" /> -->
+					<!-- 金子 - Task.27 -->
+					<input type="submit" value="更新" name="complete" class="btn btn-info update-button" />
 				</div>
 
 			</form>
 		</div>
 	</div>
-
+	
+	<!-- 金子 - Task.27 『更新』ボタン押下：更新確認ダイアログを表示（キャンセル時は送信しない） -->
+	<script type="text/javascript">
+		$(function() {
+			$('.update-button').on('click', function() {
+				return window.confirm('更新します。よろしいですか？');
+			});
+		});
+	</script>
+	
 </body>
 
 </html>

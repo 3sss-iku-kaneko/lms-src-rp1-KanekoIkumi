@@ -375,6 +375,7 @@ public class StudentAttendanceService {
 			Integer startMinute = dailyAttendanceForm.getTrainingStartTimeMinute();
 			Integer endHour = dailyAttendanceForm.getTrainingEndTimeHour();
 			Integer endMinute = dailyAttendanceForm.getTrainingEndTimeMinute();
+			Integer blankTime = dailyAttendanceForm.getBlankTime();
 			String note = dailyAttendanceForm.getNote();
 
 			// 出勤・退勤の入力状態（入力あり＝時・分ともに入力、入力なし＝時・分ともに未入力）
@@ -382,6 +383,8 @@ public class StudentAttendanceService {
 			boolean isStartEmpty = startHour == null && startMinute == null;
 			boolean isEndInput = endHour != null && endMinute != null;
 			boolean isEndEmpty = endHour == null && endMinute == null;
+			// この行でエラーが設定されたか
+			boolean hasRowError = false;
 
 			// 備考の文字数チェック
 			if (note != null && note.length() > NOTE_MAX_LENGTH) {
@@ -389,6 +392,7 @@ public class StudentAttendanceService {
 						messageUtil.getMessage(Constants.VALID_KEY_MAXLENGTH,
 								new String[] { LABEL_NOTE, String.valueOf(NOTE_MAX_LENGTH) }),
 						path + FIELD_NOTE);
+				hasRowError = true;
 			}
 			// 出勤時間の「時」「分」の一方のみ入力（未入力側の項目をエラー表示）
 			if (!isStartInput && !isStartEmpty) {
@@ -396,6 +400,7 @@ public class StudentAttendanceService {
 						messageUtil.getMessage(Constants.INPUT_INVALID,
 								new String[] { LABEL_START_TIME }),
 						path + (startHour == null ? FIELD_START_HOUR : FIELD_START_MINUTE));
+				hasRowError = true;
 			}
 			// 退勤時間の「時」「分」の一方のみ入力（未入力側の項目をエラー表示）
 			if (!isEndInput && !isEndEmpty) {
@@ -403,6 +408,41 @@ public class StudentAttendanceService {
 						messageUtil.getMessage(Constants.INPUT_INVALID,
 								new String[] { LABEL_END_TIME }),
 						path + (endHour == null ? FIELD_END_HOUR : FIELD_END_MINUTE));
+				hasRowError = true;
+			}
+			// 出勤なし・退勤ありの矛盾（出勤時間の時・分をエラー表示）
+			if (isStartEmpty && isEndInput) {
+				addError(result,
+						messageUtil.getMessage(Constants.VALID_KEY_ATTENDANCE_PUNCHINEMPTY),
+						path + FIELD_START_HOUR, path + FIELD_START_MINUTE);
+				hasRowError = true;
+			}
+			// 出勤・退勤ともに未入力で中抜け時間ありの矛盾（出勤・退勤の時・分をエラー表示）
+			if (isStartEmpty && isEndEmpty && blankTime != null) {
+				addError(result,
+						messageUtil.getMessage(Constants.INPUT_INVALID,
+								new String[] { LABEL_START_TIME }),
+						path + FIELD_START_HOUR, path + FIELD_START_MINUTE);
+				addError(result,
+						messageUtil.getMessage(Constants.INPUT_INVALID,
+								new String[] { LABEL_END_TIME }),
+						path + FIELD_END_HOUR, path + FIELD_END_MINUTE);
+				hasRowError = true;
+			}
+
+			// 以降は出勤・退勤の両方に入力がある場合のみチェック
+			if (!isStartInput || !isEndInput) {
+				continue;
+			}
+			TrainingTime trainingStartTime = new TrainingTime(startHour, startMinute);
+			TrainingTime trainingEndTime = new TrainingTime(endHour, endMinute);
+
+			// 出勤時刻 ＞ 退勤時刻（退勤時間の時・分をエラー表示）
+			if (!hasRowError && trainingStartTime.compareTo(trainingEndTime) > 0) {
+				addError(result,
+						messageUtil.getMessage(Constants.VALID_KEY_ATTENDANCE_TRAININGTIMERANGE,
+								new String[] { String.valueOf(i) }),
+						path + FIELD_END_HOUR, path + FIELD_END_MINUTE);
 			}
 		}
 	}
